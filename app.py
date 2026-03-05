@@ -45,12 +45,12 @@ def load_geodata() -> gpd.GeoDataFrame:
         geometry=gdf.geometry.centroid,
         crs=gdf.crs,
     )
-    joined = gpd.sjoin(centroids, prov[["statnaam", "geometry"]], how="left", predicate="within")
+    prov_geo = prov[["statnaam", "geometry"]].rename(columns={"statnaam": "provincie"})
+    joined = gpd.sjoin(centroids, prov_geo, how="left", predicate="within")
     prov_map = (
-        joined.groupby("statcode")["statnaam_right"]
+        joined.groupby("statcode")["provincie"]
         .first()
         .reset_index()
-        .rename(columns={"statnaam_right": "provincie"})
     )
     gdf = gdf.merge(prov_map, on="statcode", how="left")
     return gdf.drop_duplicates(subset="statcode")
